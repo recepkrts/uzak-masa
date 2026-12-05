@@ -1,0 +1,67 @@
+# Sinyal sunucusu + Cloudflare Tunnel. Sunucuda açık port veya sabit IP gerekmez.
+# Kullanım (proje klasöründe):
+#   node scripts/admin-password.mjs
+#   docker compose -f deploy/tunnel/docker-compose.yml up -d --build
+name: uzak-masa
+
+services:
+  signaling:
+    container_name: uzak-masa
+    image: uzak-masa-signaling:0.3.0
+    build:
+      context: ../..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    init: true
+    # Yalnızca bu bilgisayardan erişilir; yerel ağa veya internete açılmaz.
+    # 8090: sinyal sunucusu, 8091: yönetim sayfası. 8091 için tünelde adres ekleme.
+    ports: ["127.0.0.1:8090:8080", "127.0.0.1:8091:8091"]
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8080"
+      # Yalnızca liste dosyası ilk kez oluşturulurken kullanılır; sonra yönetim sayfası geçerlidir.
+      ALLOWED_DEVICES: ${ALLOWED_DEVICES:-}
+      DEVICES_FILE: /data/devices.json
+      ADMIN_PORT: "8091"
+      ADMIN_PASSWORD_SHA256: ${ADMIN_PASSWORD_SHA256:?Önce node scripts/admin-password.mjs komutunu çalıştır}
+      STUN_URLS: ${STUN_URLS:-}
+      # Dışarıdan tek giriş yolu cloudflared; istemci IP'si Cloudflare başlığından okunur.
+      TRUST_CLOUDFLARE: "1"
+    volumes: ["data:/data"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }
+
+  # Zaten çalışan bir cloudflared'in varsa bu servisi silebilir, sinyal sunucusunu
+  # onun Docker ağına bağlayabilirsin. Tünelde hizmet adresi: http://uzak-masa:8080
+  cloudflared:
+    container_name: uzak-masa-tunnel
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Cloudflare tünel anahtarını .env dosyasına ekle}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      signaling: { condition: service_healthy }
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }
+
+volumes:
+  # İzinli cihaz listesi. "down -v" bunu siler.
+  data:
+    name: uzak-masa-data

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uzak Masa Yönetimi</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Uzak Masa Yönetimi</h1>
+    <button id="logout" class="quiet" hidden>Çıkış yap</button>
+  </header>
+
+  <p id="notice" role="status" hidden></p>
+
+  <section id="login" hidden>
+    <h2>Giriş yap</h2>
+    <form id="login-form">
+      <input type="text" autocomplete="username" value="uzak-masa" hidden>
+      <label for="password">Yönetim parolası</label>
+      <div class="row">
+        <input id="password" type="password" autocomplete="current-password" required maxlength="200">
+        <button>Giriş yap</button>
+      </div>
+    </form>
+  </section>
+
+  <div id="panel" hidden>
+    <section>
+      <h2>İzin bekleyen cihazlar</h2>
+      <p class="hint">Sunucunun adresi internete açık olduğu için burada yabancı cihazlar da görünebilir. İzin vermeden önce kodu cihazın ekranındakiyle karşılaştır.</p>
+      <ul id="rejected"></ul>
+      <p id="rejected-empty" class="hint">Sunucu son açıldığından beri bekleyen cihaz yok.</p>
+    </section>
+
+    <section>
+      <h2>İzinli cihazlar</h2>
+      <ul id="devices"></ul>
+      <p id="devices-empty" class="hint">Henüz izinli cihaz yok.</p>
+    </section>
+
+    <section>
+      <h2>Kodla cihaz ekle</h2>
+      <form id="add-form">
+        <div class="fields">
+          <label>Cihaz kodu
+            <input id="add-id" required maxlength="64" placeholder="ABCD-EFGH-JKLM-NPQR" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          </label>
+          <label>Ad (isteğe bağlı)
+            <input id="add-name" maxlength="40" placeholder="Ofis Windows" autocomplete="off">
+          </label>
+        </div>
+        <button>Cihazı ekle</button>
+      </form>
+    </section>
+  </div>
+</main>
+
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <form id="dialog-form">
+    <h2 id="dialog-title"></h2>
+    <code id="dialog-id"></code>
+    <p id="dialog-text"></p>
+    <label id="dialog-name-row">Ad (isteğe bağlı)
+      <input id="dialog-name" maxlength="40" autocomplete="off">
+    </label>
+    <p id="dialog-error" class="error" role="alert" hidden></p>
+    <div class="row end">
+      <button id="dialog-cancel" type="button" class="quiet">Vazgeç</button>
+      <button id="dialog-ok"></button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

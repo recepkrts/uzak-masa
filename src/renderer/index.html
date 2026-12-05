@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
+  <title>Uzak Masa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="home">
+    <header>
+      <h1>Uzak Masa</h1>
+      <p id="status" role="status"></p>
+    </header>
+    <p id="notice" role="alert" hidden></p>
+
+    <section class="pair">
+      <div>
+        <h2>Bu cihaz</h2>
+        <p class="hint">Sana bağlanacak kişiye bu kimliği ver.</p>
+        <output id="device-id"></output>
+        <button id="copy" class="quiet" type="button">Kimliği kopyala</button>
+      </div>
+      <form id="connect-form">
+        <h2>Başka cihaza bağlan</h2>
+        <label for="peer-id">Cihaz kimliği</label>
+        <input id="peer-id" placeholder="ABCD-EFGH-JKLM-NPQR" autocomplete="off" spellcheck="false" required>
+        <div class="row">
+          <button id="connect" type="submit">Bağlan</button>
+          <button id="cancel" class="quiet" type="button" hidden>Vazgeç</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="recent-section" hidden>
+      <h2>Son bağlandığın cihazlar</h2>
+      <ul id="recent"></ul>
+    </section>
+
+    <section id="permissions" hidden>
+      <h2>macOS izinleri</h2>
+      <p class="hint">Bu Mac’e bağlanılabilmesi için gerekir. İzin verdikten sonra uygulamayı yeniden başlat.</p>
+      <div class="line"><span>Ekran Kaydı: <b id="perm-screen"></b></span><button class="quiet" data-permission="screen" type="button">Ayarı aç</button></div>
+      <div class="line"><span>Erişilebilirlik: <b id="perm-accessibility"></b></span><button class="quiet" data-permission="accessibility" type="button">İzin iste</button></div>
+    </section>
+
+    <fieldset id="settings">
+      <section>
+        <h2>Gözetimsiz erişim</h2>
+        <label class="check"><input id="unattended" type="checkbox"> Güvenilen cihazlar onay beklemeden bağlanabilsin</label>
+        <ul id="trusted"></ul>
+        <form id="trust-form" class="row wrap">
+          <input id="trust-id" aria-label="Güvenilen cihazın kimliği" placeholder="Cihaz kimliği" autocomplete="off" spellcheck="false" required>
+          <input id="trust-label" aria-label="Güvenilen cihazın adı" placeholder="Ad, örn. Ev bilgisayarı" maxlength="60" required>
+          <select id="trust-access" aria-label="Erişim türü">
+            <option value="control">Kontrol</option>
+            <option value="view">Yalnızca izleme</option>
+          </select>
+          <button class="quiet" type="submit">Ekle</button>
+        </form>
+      </section>
+      <section>
+        <h2>Sinyal sunucusu</h2>
+        <form id="server-form" class="row">
+          <input id="server-url" aria-label="Sunucu adresi" placeholder="wss://uzak.ornek.com" autocomplete="off" spellcheck="false" required>
+          <button class="quiet" type="submit">Kaydet</button>
+        </form>
+      </section>
+    </fieldset>
+  </main>
+
+  <dialog id="rename" aria-labelledby="rename-title">
+    <form id="rename-form">
+      <h2 id="rename-title">Cihazın adını değiştir</h2>
+      <code id="rename-id"></code>
+      <label for="rename-label">Ad (boş bırakırsan cihazın kendi adı görünür)</label>
+      <input id="rename-label" maxlength="60" autocomplete="off">
+      <div class="row">
+        <button type="submit">Kaydet</button>
+        <button id="rename-cancel" class="quiet" type="button">Vazgeç</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="viewer" hidden>
+    <div id="toolbar">
+      <span id="viewer-title"></span>
+      <small id="clipboard-notice" role="status"></small>
+      <button id="clipboard-toggle" class="quiet" type="button" aria-pressed="true" hidden>Pano paylaşımı: açık</button>
+      <button id="fullscreen" class="quiet" type="button">Tam ekran</button>
+      <button id="disconnect" class="danger" type="button">Bağlantıyı kes</button>
+    </div>
+    <video id="screen" autoplay muted playsinline></video>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
